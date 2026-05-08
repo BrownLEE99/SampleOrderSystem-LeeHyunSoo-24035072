@@ -540,13 +540,13 @@ except ValueError as e:
 
 ## 10. 구현 체크리스트
 
-- [ ] `views/__init__.py` 작성
-- [ ] `views/main_view.py` — 대시보드 + 메뉴 선택
-- [ ] `views/sample_view.py` — 하위 메뉴 / 등록 폼 / 목록(페이지네이션) / 검색 결과
-- [ ] `views/order_view.py` — 주문 입력 폼 / 접수 결과
-- [ ] `views/monitoring_view.py` — 주문 현황 / 재고 현황
-- [ ] `views/production_view.py` — 생산 중 정보 / 대기 목록
-- [ ] `views/release_view.py` — CONFIRMED 목록 / 출고 완료 메시지
-- [ ] 비즈니스 로직 없음 확인 (순수 출력/입력만)
-- [ ] 구분선 `"=" * 60` 통일 확인
-- [ ] 오류/완료 메시지 형식 확인 (`[오류]` / `[완료]`)
+- [x] `views/__init__.py` 작성
+- [x] `views/main_view.py` — 대시보드 + 메뉴 선택
+- [x] `views/sample_view.py` — 하위 메뉴 / 등록 폼 / 목록(페이지네이션) / 검색 결과
+- [x] `views/order_view.py` — 주문 입력 폼 / 접수 결과
+- [x] `views/monitoring_view.py` — 주문 현황 / 재고 현황
+- [x] `views/production_view.py` — 생산 중 정보 / 대기 목록
+- [x] `views/release_view.py` — CONFIRMED 목록 / 출고 완료 메시지
+- [x] 비즈니스 로직 없음 확인 (순수 출력/입력만)
+- [x] 구분선 `"=" * 60` 통일 확인
+- [x] 오류/완료 메시지 형식 확인 (`[오류]` / `[완료]`)
