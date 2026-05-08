@@ -1,5 +1,8 @@
 import math
 from models.order import OrderStatus
+
+COL_CUSTOMER = 20
+COL_ORDER_ID = 22
 from views.color import C, SEP, DASH, badge, ok, err
 from repositories.sample_repository import SampleRepository
 from repositories.order_repository import OrderRepository
@@ -154,14 +157,14 @@ def run_approval_menu(
             input(f"{C.DIM}계속하려면 Enter를 누르세요...{C.RESET}")
             return
 
-        print(f"  {C.DIM}{'번호':<4} {'주문번호':<22} {'시료':<8} {'고객명':<22} {'수량':>6}{C.RESET}")
+        print(f"  {C.DIM}{'번호':<4} {'주문번호':<{COL_ORDER_ID}} {'시료':<8} {'고객명':<{COL_ORDER_ID}} {'수량':>6}{C.RESET}")
         print(DASH)
         for i, o in enumerate(reserved, 1):
             print(
                 f"  {C.BYELLOW}{i:<4}{C.RESET}"
-                f" {C.BWHITE}{o.order_id:<22}{C.RESET}"
+                f" {C.BWHITE}{o.order_id:<{COL_ORDER_ID}}{C.RESET}"
                 f" {C.BYELLOW}{o.sample_id:<8}{C.RESET}"
-                f" {o.customer[:20]:<22}"
+                f" {o.customer[:COL_CUSTOMER]:<{COL_ORDER_ID}}"
                 f" {C.BYELLOW}{o.quantity:>5} ea{C.RESET}"
             )
         print(SEP)

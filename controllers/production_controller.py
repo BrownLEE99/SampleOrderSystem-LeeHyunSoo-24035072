@@ -4,6 +4,7 @@ from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
+from utils.datetime_utils import now_str, parse_dt
 
 
 class ProductionController:
@@ -25,7 +26,7 @@ class ProductionController:
             self._start_next_waiting()
             return completed_orders
 
-        started_at = datetime.fromisoformat(running.started_at)
+        started_at = parse_dt(running.started_at)
         elapsed = (datetime.now() - started_at).total_seconds() / 60
 
         if elapsed >= running.total_production_time:
@@ -36,7 +37,7 @@ class ProductionController:
         return completed_orders
 
     def _complete_job(self, job: ProductionJob) -> None:
-        now = datetime.now().isoformat(timespec="seconds")
+        now = now_str()
         order = self._order_repo.find_by_id(job.order_id)
         sample = self._sample_repo.find_by_id(job.sample_id)
 
@@ -56,7 +57,7 @@ class ProductionController:
             return
         next_job = waiting[0]
         next_job.status = ProductionJobStatus.RUNNING
-        next_job.started_at = datetime.now().isoformat(timespec="seconds")
+        next_job.started_at = now_str()
         self._production_repo.save(next_job)
 
     def get_production_status(self) -> dict:
@@ -65,7 +66,7 @@ class ProductionController:
 
         running_info = None
         if running is not None:
-            started_at = datetime.fromisoformat(running.started_at)
+            started_at = parse_dt(running.started_at)
             elapsed = (datetime.now() - started_at).total_seconds() / 60
             progress = min(elapsed / running.total_production_time * 100, 100.0)
             remaining = max(running.total_production_time - elapsed, 0)
@@ -83,7 +84,7 @@ class ProductionController:
         waiting_info = []
         cumulative_minutes = 0.0
         if running is not None:
-            started_at = datetime.fromisoformat(running.started_at)
+            started_at = parse_dt(running.started_at)
             elapsed = (datetime.now() - started_at).total_seconds() / 60
             cumulative_minutes = max(running.total_production_time - elapsed, 0)
 

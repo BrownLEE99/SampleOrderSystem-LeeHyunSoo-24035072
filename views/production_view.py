@@ -1,5 +1,7 @@
 from views.color import C, SEP, DASH
 
+_PROGRESS_BAR_WIDTH = 20
+
 
 class ProductionView:
     def show_production_status(self, status: dict) -> None:
@@ -17,10 +19,10 @@ class ProductionView:
             progress = running["progress"]
             est_end  = running["estimated_end"]
 
-            filled = int(progress / 5)
+            filled = int(progress * _PROGRESS_BAR_WIDTH / 100)
             bar = (
                 f"{C.CYAN}{'█' * filled}{C.RESET}"
-                f"{C.DIM}{'░' * (20 - filled)}{C.RESET}"
+                f"{C.DIM}{'░' * (_PROGRESS_BAR_WIDTH - filled)}{C.RESET}"
             )
 
             print(f"  {C.BOLD}{C.BMAGENTA}[ 현재 생산 중 ]{C.RESET}")

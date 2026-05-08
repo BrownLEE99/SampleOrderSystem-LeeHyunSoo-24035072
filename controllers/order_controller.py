@@ -1,12 +1,13 @@
 import math
 from datetime import datetime
 from models.order import Order, OrderStatus
-
-PRODUCTION_EFFICIENCY_FACTOR: float = 0.9
 from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
+from utils.datetime_utils import now_str
+
+PRODUCTION_EFFICIENCY_FACTOR: float = 0.9
 
 
 class OrderController:
@@ -32,7 +33,7 @@ class OrderController:
         date_str = datetime.now().strftime("%Y%m%d")
         sequence = str(len(all_orders) + 1).zfill(4)
         order_id = f"ORD-{date_str}-{sequence}"
-        now = datetime.now().isoformat(timespec="seconds")
+        now = now_str()
 
         order = Order(
             order_id=order_id,
@@ -57,7 +58,7 @@ class OrderController:
             raise ValueError(f"RESERVED 상태인 주문만 승인할 수 있습니다. 현재 상태: {order.status}")
 
         sample = self._sample_repo.find_by_id(order.sample_id)
-        now = datetime.now().isoformat(timespec="seconds")
+        now = now_str()
 
         if sample.stock >= order.quantity:
             sample.stock -= order.quantity
@@ -104,6 +105,6 @@ class OrderController:
             raise ValueError(f"RESERVED 상태인 주문만 거절할 수 있습니다. 현재 상태: {order.status}")
 
         order.status = OrderStatus.REJECTED.value
-        order.updated_at = datetime.now().isoformat(timespec="seconds")
+        order.updated_at = now_str()
         self._order_repo.save(order)
         return order

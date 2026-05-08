@@ -1,6 +1,6 @@
-from datetime import datetime
 from models.order import Order, OrderStatus
 from repositories.order_repository import OrderRepository
+from utils.datetime_utils import now_str
 
 
 class ReleaseController:
@@ -18,6 +18,6 @@ class ReleaseController:
             raise ValueError(f"CONFIRMED 상태인 주문만 출고 처리할 수 있습니다. 현재 상태: {order.status}")
 
         order.status = OrderStatus.RELEASED.value
-        order.updated_at = datetime.now().isoformat(timespec="seconds")
+        order.updated_at = now_str()
         self._order_repo.save(order)
         return order
