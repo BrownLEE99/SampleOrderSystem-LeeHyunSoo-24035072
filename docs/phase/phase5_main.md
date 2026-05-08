@@ -190,9 +190,7 @@ def run_approval_menu(
         print(f"  {'번호':<4} {'주문번호':<22} {'시료':<8} {'고객명':<22} {'수량':>6}")
         print("-" * 60)
         for i, o in enumerate(reserved, 1):
-            sample = sample_ctrl.get_sample_by_id(o.sample_id)
-            name = sample.name[:20] if sample else o.sample_id
-            print(f"  {i:<4} {o.order_id:<22} {o.sample_id:<8} {name:<22} {o.quantity:>5} ea")
+            print(f"  {i:<4} {o.order_id:<22} {o.sample_id:<8} {o.customer[:20]:<22} {o.quantity:>5} ea")
         print("=" * 60)
 
         sel = input("처리할 번호 선택 (0: 돌아가기) > ").strip()

@@ -551,7 +551,39 @@ if __name__ == "__main__":
 
 ---
 
-## 6. 테스트 실행 방법
+## 6. `tests/test_main.py`
+
+### 테스트 대상: `main.py` 메뉴 핸들러 함수
+
+| 테스트 클래스 | 테스트 케이스 | 검증 내용 |
+|--------------|---------------|-----------|
+| `TestRunOrderMenu` | `test_run_order_menu_converts_quantity_str_to_int` | quantity_str → int 변환 후 create_order 호출 |
+| | `test_run_order_menu_shows_error_when_quantity_is_not_integer` | 비숫자 입력 시 show_error 호출 |
+| | `test_run_order_menu_shows_error_when_controller_raises` | Controller ValueError 시 show_error 호출 |
+| `TestRunMonitoring` | `test_run_monitoring_labels_여유_when_stock_exceeds_demand` | 재고 > 수요 → "여유" 레이블 |
+| | `test_run_monitoring_labels_부족_when_stock_less_than_demand` | 재고 < 수요 → "부족" 레이블 |
+| | `test_run_monitoring_labels_고갈_when_stock_is_zero` | 재고 0 → "고갈" 레이블 |
+| | `test_run_monitoring_excludes_rejected_orders_from_demand` | REJECTED 주문은 수요 집계 제외 |
+| | `test_run_monitoring_passes_correct_order_counts` | 상태별 주문 건수 정확성 |
+| `TestRunApprovalMenu` | `test_run_approval_menu_returns_immediately_when_no_reserved_orders` | 대기 주문 없으면 즉시 반환 |
+| | `test_run_approval_menu_calls_approve_order_when_action_is_1` | "1" 선택 시 approve_order 호출 |
+| | `test_run_approval_menu_calls_reject_order_when_action_is_2` | "2" 선택 시 reject_order 호출 |
+| | `test_run_approval_menu_exits_when_selection_is_0` | "0" 선택 시 approve 미호출 |
+| | `test_run_approval_menu_displays_customer_name_not_sample_name` | 목록에 고객명 출력, 시료명 미출력 확인 |
+| `TestRunReleaseMenu` | `test_run_release_menu_returns_when_no_confirmed_orders` | CONFIRMED 없으면 release 미호출 |
+| | `test_run_release_menu_calls_release_order_with_correct_id` | 올바른 order_id로 release_order 호출 |
+| | `test_run_release_menu_shows_error_on_invalid_selection` | 범위 밖 번호 선택 시 show_error 호출 |
+| `TestMainRouting` | `test_main_routes_1_to_run_sample_menu` | 메뉴 "1" → run_sample_menu 호출 |
+| | `test_main_routes_2_to_run_order_menu` | 메뉴 "2" → run_order_menu 호출 |
+| | `test_main_routes_3_to_run_approval_menu` | 메뉴 "3" → run_approval_menu 호출 |
+| | `test_main_routes_4_to_run_monitoring` | 메뉴 "4" → run_monitoring 호출 |
+| | `test_main_routes_5_to_run_production_view` | 메뉴 "5" → run_production_view 호출 |
+| | `test_main_routes_6_to_run_release_menu` | 메뉴 "6" → run_release_menu 호출 |
+| | `test_main_calls_tick_on_every_loop` | 매 루프마다 tick() 호출 확인 |
+
+---
+
+## 8. 테스트 실행 방법
 
 ```bash
 # 전체 테스트 실행
@@ -570,16 +602,16 @@ python -m unittest discover tests -v
 ### 예상 출력 (성공)
 
 ```
-..............................
+......................................................................
 ----------------------------------------------------------------------
-Ran 30 tests in 0.012s
+Ran 166 tests in 0.254s
 
 OK
 ```
 
 ---
 
-## 7. Mock 패턴 레퍼런스
+## 9. Mock 패턴 레퍼런스
 
 ### Repository 전체 목록 반환 Mock
 
@@ -610,12 +642,13 @@ self.assertEqual(saved.status, "CONFIRMED")
 
 ---
 
-## 8. 구현 체크리스트
+## 10. 구현 체크리스트
 
 - [x] `tests/__init__.py` 작성 (빈 파일)
 - [x] `tests/test_sample_controller.py` — 11개 테스트 케이스
 - [x] `tests/test_order_controller.py` — 15개 테스트 케이스
 - [x] `tests/test_production_controller.py` — 9개 테스트 케이스
+- [x] `tests/test_main.py` — 23개 테스트 케이스 (메뉴 핸들러 + 라우팅)
 - [x] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)
 - [x] 명명 규칙 `test_<동작>_<조건>_<기대결과>` 준수 확인
 - [x] `python -m unittest discover tests` 통과 확인

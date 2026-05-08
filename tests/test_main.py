@@ -11,9 +11,9 @@ def _make_sample(sample_id="S-001", name="웨이퍼-A", stock=500):
     return Sample(sample_id, name, 0.5, 0.9, stock)
 
 
-def _make_order(order_id="ORD-001", sample_id="S-001", status="RESERVED", quantity=100):
+def _make_order(order_id="ORD-001", sample_id="S-001", status="RESERVED", quantity=100, customer="고객A"):
     from models.order import Order
-    return Order(order_id, sample_id, "고객A", quantity, status,
+    return Order(order_id, sample_id, customer, quantity, status,
                  "2026-05-08T09:00:00", "2026-05-08T09:00:00")
 
 
@@ -215,6 +215,26 @@ class TestRunApprovalMenu(unittest.TestCase):
             run_approval_menu(order_ctrl, sample_ctrl, sample_view)
 
         order_ctrl.approve_order.assert_not_called()
+
+    def test_run_approval_menu_displays_customer_name_not_sample_name(self):
+        from main import run_approval_menu
+        order_ctrl = MagicMock()
+        sample_ctrl = MagicMock()
+        sample_view = MagicMock()
+
+        order = _make_order("ORD-001", customer="삼성전자")
+        sample = _make_sample(name="실리콘웨이퍼전혀다른이름")
+        order_ctrl.get_reserved_orders.return_value = [order]
+        sample_ctrl.get_sample_by_id.return_value = sample
+
+        printed_lines = []
+        with patch("builtins.print", side_effect=lambda *a, **k: printed_lines.append(" ".join(str(x) for x in a))), \
+             patch("builtins.input", return_value="0"):
+            run_approval_menu(order_ctrl, sample_ctrl, sample_view)
+
+        all_output = "\n".join(printed_lines)
+        self.assertIn("삼성전자", all_output)
+        self.assertNotIn("실리콘웨이퍼전혀다른이름", all_output)
 
 
 # ---------------------------------------------------------------------------
