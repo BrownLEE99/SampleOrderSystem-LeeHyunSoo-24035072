@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from enum import Enum
+from typing import Literal
 
 
 class OrderStatus(Enum):
@@ -10,12 +11,15 @@ class OrderStatus(Enum):
     RELEASED  = "RELEASED"
 
 
+OrderStatusLiteral = Literal["RESERVED", "REJECTED", "PRODUCING", "CONFIRMED", "RELEASED"]
+
+
 @dataclass
 class Order:
     order_id: str
     sample_id: str
     customer: str
     quantity: int
-    status: str      # OrderStatus.value 문자열로 저장
+    status: OrderStatusLiteral
     created_at: str  # ISO 8601
     updated_at: str  # ISO 8601

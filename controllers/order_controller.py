@@ -1,7 +1,9 @@
 import math
 from datetime import datetime
 from models.order import Order, OrderStatus
-from models.production_job import ProductionJob
+
+PRODUCTION_EFFICIENCY_FACTOR: float = 0.9
+from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
@@ -66,7 +68,7 @@ class OrderController:
             return {"result": "CONFIRMED", "order": order, "sample": sample}
 
         shortage = order.quantity - sample.stock
-        actual_qty = math.ceil(shortage / (sample.yield_rate * 0.9))
+        actual_qty = math.ceil(shortage / (sample.yield_rate * PRODUCTION_EFFICIENCY_FACTOR))
         total_time = sample.avg_production_time * actual_qty
 
         all_jobs = self._production_repo.find_all()
@@ -74,8 +76,8 @@ class OrderController:
         queue_id = f"PQ-{date_str}-{str(len(all_jobs) + 1).zfill(4)}"
 
         running = self._production_repo.find_running()
-        job_status = "WAITING" if running is not None else "RUNNING"
-        started_at = now if job_status == "RUNNING" else None
+        job_status = ProductionJobStatus.WAITING if running is not None else ProductionJobStatus.RUNNING
+        started_at = now if job_status == ProductionJobStatus.RUNNING else None
 
         job = ProductionJob(
             queue_id=queue_id,

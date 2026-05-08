@@ -1,5 +1,5 @@
 from dataclasses import asdict
-from models.production_job import ProductionJob
+from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.base_repository import BaseRepository
 
 
@@ -12,12 +12,12 @@ class ProductionRepository(BaseRepository):
 
     def find_running(self) -> ProductionJob | None:
         for d in self._load():
-            if d["status"] == "RUNNING":
+            if d["status"] == ProductionJobStatus.RUNNING:
                 return ProductionJob(**d)
         return None
 
     def find_waiting(self) -> list[ProductionJob]:
-        waiting = [ProductionJob(**d) for d in self._load() if d["status"] == "WAITING"]
+        waiting = [ProductionJob(**d) for d in self._load() if d["status"] == ProductionJobStatus.WAITING]
         return sorted(waiting, key=lambda j: j.enqueued_at)
 
     def save(self, job: ProductionJob) -> None:

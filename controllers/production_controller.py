@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from models.order import OrderStatus
+from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
@@ -34,7 +35,7 @@ class ProductionController:
 
         return completed_orders
 
-    def _complete_job(self, job) -> None:
+    def _complete_job(self, job: ProductionJob) -> None:
         now = datetime.now().isoformat(timespec="seconds")
         order = self._order_repo.find_by_id(job.order_id)
         sample = self._sample_repo.find_by_id(job.sample_id)
@@ -46,7 +47,7 @@ class ProductionController:
         order.updated_at = now
         self._order_repo.save(order)
 
-        job.status = "DONE"
+        job.status = ProductionJobStatus.DONE
         self._production_repo.save(job)
 
     def _start_next_waiting(self) -> None:
@@ -54,7 +55,7 @@ class ProductionController:
         if not waiting:
             return
         next_job = waiting[0]
-        next_job.status = "RUNNING"
+        next_job.status = ProductionJobStatus.RUNNING
         next_job.started_at = datetime.now().isoformat(timespec="seconds")
         self._production_repo.save(next_job)
 

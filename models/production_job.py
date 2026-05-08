@@ -1,5 +1,12 @@
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional
+
+
+class ProductionJobStatus(str, Enum):
+    WAITING = "WAITING"
+    RUNNING = "RUNNING"
+    DONE    = "DONE"
 
 
 @dataclass
@@ -12,4 +19,4 @@ class ProductionJob:
     total_production_time: float
     enqueued_at: str
     started_at: Optional[str]
-    status: str  # "WAITING" | "RUNNING"
+    status: ProductionJobStatus
