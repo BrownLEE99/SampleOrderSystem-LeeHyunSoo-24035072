@@ -7,7 +7,7 @@ PRD의 MVC 아키텍처를 엄격히 준수한다.
 
 ---
 
-## Phase 1: Models (데이터 구조)
+## [완료] Phase 1: Models (데이터 구조)
 
 ### 1-1. `models/sample.py`
 
@@ -60,7 +60,7 @@ class ProductionJob:
 
 ---
 
-## Phase 2: Repositories (JSON CRUD)
+## [완료] Phase 2: Repositories (JSON CRUD)
 
 ### 2-1. `repositories/base_repository.py`
 
@@ -325,17 +325,17 @@ def main():
 ## 구현 체크리스트
 
 ### Models
-- [ ] `models/__init__.py`
-- [ ] `models/sample.py` — Sample dataclass
-- [ ] `models/order.py` — Order dataclass + OrderStatus Enum
-- [ ] `models/production_job.py` — ProductionJob dataclass
+- [x] `models/__init__.py`
+- [x] `models/sample.py` — Sample dataclass
+- [x] `models/order.py` — Order dataclass + OrderStatus Enum
+- [x] `models/production_job.py` — ProductionJob dataclass
 
 ### Repositories
-- [ ] `repositories/__init__.py`
-- [ ] `repositories/base_repository.py` — load/save 공통 로직
-- [ ] `repositories/sample_repository.py`
-- [ ] `repositories/order_repository.py`
-- [ ] `repositories/production_repository.py`
+- [x] `repositories/__init__.py`
+- [x] `repositories/base_repository.py` — load/save 공통 로직
+- [x] `repositories/sample_repository.py`
+- [x] `repositories/order_repository.py`
+- [x] `repositories/production_repository.py`
 
 ### Controllers
 - [ ] `controllers/__init__.py`

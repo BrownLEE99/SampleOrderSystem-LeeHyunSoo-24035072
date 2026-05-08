@@ -332,11 +332,11 @@ sorted(waiting, key=lambda j: j.enqueued_at)
 
 ## 8. 구현 체크리스트
 
-- [ ] `repositories/__init__.py` 작성
-- [ ] `repositories/base_repository.py` — `_ensure_file`, `_load`, `_save` 구현
-- [ ] `repositories/sample_repository.py` — `find_all`, `find_by_id`, `save` 구현
-- [ ] `repositories/order_repository.py` — `find_all`, `find_by_id`, `find_by_status`, `save` 구현
-- [ ] `repositories/production_repository.py` — `find_all`, `find_running`, `find_waiting`, `save` 구현
-- [ ] `data/` 디렉토리 생성 확인 (첫 실행 시 자동 생성)
-- [ ] 한글 인코딩 정상 동작 확인 (`ensure_ascii=False`)
-- [ ] 비즈니스 로직 없음 확인 (순수 CRUD만)
+- [x] `repositories/__init__.py` 작성
+- [x] `repositories/base_repository.py` — `_ensure_file`, `_load`, `_save` 구현
+- [x] `repositories/sample_repository.py` — `find_all`, `find_by_id`, `save` 구현
+- [x] `repositories/order_repository.py` — `find_all`, `find_by_id`, `find_by_status`, `save` 구현
+- [x] `repositories/production_repository.py` — `find_all`, `find_running`, `find_waiting`, `save` 구현
+- [x] `data/` 디렉토리 생성 확인 (첫 실행 시 자동 생성)
+- [x] 한글 인코딩 정상 동작 확인 (`ensure_ascii=False`)
+- [x] 비즈니스 로직 없음 확인 (순수 CRUD만)
