@@ -542,6 +542,7 @@ if __name__ == "__main__":
 | `test_tick_completed_job_sets_order_confirmed` | 생산 완료 → 주문 CONFIRMED |
 | `test_tick_completed_job_marks_job_done` | 완료된 작업 상태 DONE |
 | `test_tick_completed_job_starts_next_waiting` | 완료 후 다음 WAITING → RUNNING |
+| `test_tick_completed_job_adds_net_qty_to_sample_stock` | 완료 후 재고 = 기존 + 생산량 − 주문량 |
 | `test_tick_incomplete_job_keeps_producing` | 미완료 시 상태 유지 |
 | `test_tick_no_running_starts_waiting_if_exists` | RUNNING 없을 때 WAITING 시작 |
 | `test_tick_returns_completed_order_ids` | 완료된 order_id 반환 |
@@ -604,7 +605,7 @@ python -m unittest discover tests -v
 ```
 ......................................................................
 ----------------------------------------------------------------------
-Ran 166 tests in 0.254s
+Ran 167 tests in 0.270s
 
 OK
 ```
@@ -647,7 +648,7 @@ self.assertEqual(saved.status, "CONFIRMED")
 - [x] `tests/__init__.py` 작성 (빈 파일)
 - [x] `tests/test_sample_controller.py` — 11개 테스트 케이스
 - [x] `tests/test_order_controller.py` — 15개 테스트 케이스
-- [x] `tests/test_production_controller.py` — 9개 테스트 케이스
+- [x] `tests/test_production_controller.py` — 10개 테스트 케이스
 - [x] `tests/test_main.py` — 23개 테스트 케이스 (메뉴 핸들러 + 라우팅)
 - [x] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)
 - [x] 명명 규칙 `test_<동작>_<조건>_<기대결과>` 준수 확인

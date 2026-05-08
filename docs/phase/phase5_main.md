@@ -33,6 +33,7 @@ main.py
 ```python
 import math
 from models.order import OrderStatus
+from views.color import C, SEP, DASH, badge, ok, err
 from repositories.sample_repository import SampleRepository
 from repositories.order_repository import OrderRepository
 from repositories.production_repository import ProductionRepository

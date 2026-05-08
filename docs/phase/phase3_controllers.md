@@ -336,7 +336,9 @@ class ProductionController:
         order = self._order_repo.find_by_id(job.order_id)
         sample = self._sample_repo.find_by_id(job.sample_id)
 
-        # 생산된 수량 중 주문량만큼 재고 반영 후 즉시 차감
+        sample.stock += job.actual_production_qty - order.quantity
+        self._sample_repo.save(sample)
+
         order.status = OrderStatus.CONFIRMED.value
         order.updated_at = now
         self._order_repo.save(order)

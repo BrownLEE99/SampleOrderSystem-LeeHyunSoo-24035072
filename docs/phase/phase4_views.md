@@ -10,14 +10,57 @@
 
 | 항목 | 규칙 |
 |------|------|
-| 구분선 | `"=" * 60` |
-| 메뉴 프롬프트 | `선택 > ` |
-| 오류 메시지 | `[오류] 메시지` |
-| 완료 메시지 | `[완료] 메시지` |
-| 상태 표기 | `[RESERVED]`, `[CONFIRMED]` 등 대괄호 |
+| 구분선 | `"=" * 60` (ANSI DIM 적용) |
+| 메뉴 프롬프트 | `선택 > ` (ANSI YELLOW 적용) |
+| 오류 메시지 | `[오류] 메시지` (ANSI BRED) |
+| 완료 메시지 | `[완료] 메시지` (ANSI BGREEN) |
+| 상태 표기 | `[RESERVED]` 등 — `badge()` 헬퍼로 색상 자동 적용 |
 | 출력 | `print()` |
 | 입력 | `input()` |
 | 비즈니스 로직 | 금지 |
+| 색상 모듈 | `from views.color import C, SEP, DASH, badge, ok, err` |
+
+---
+
+## 0. `views/color.py`
+
+ANSI 색상 상수와 공통 헬퍼를 집중 관리하는 모듈.  
+Windows 콘솔 ANSI 처리 활성화(`os.system("")`)를 포함한다.
+
+```python
+import os, sys
+if sys.platform == "win32":
+    os.system("")
+
+class C:
+    RESET = "\033[0m";  BOLD = "\033[1m";  DIM = "\033[2m"
+    BRED = "\033[91m";  BGREEN = "\033[92m";  BYELLOW = "\033[93m"
+    BCYAN = "\033[96m"; BWHITE = "\033[97m";  MAGENTA = "\033[35m"
+    BMAGENTA = "\033[95m"; YELLOW = "\033[33m"; CYAN = "\033[36m"
+
+SEP  = C.DIM + "=" * 60 + C.RESET   # 구분선 (DIM gray)
+DASH = C.DIM + "-" * 60 + C.RESET   # 보조 구분선
+```
+
+| 헬퍼 | 반환 예시 | 설명 |
+|------|-----------|------|
+| `badge(status)` | `\033[93m[RESERVED]\033[0m` | 상태 배지 (색상 자동) |
+| `stock_badge(label)` | `\033[92m[여유]\033[0m` | 재고 상태 배지 |
+| `ok(msg)` | `\033[92m[완료]\033[0m msg` | 완료 메시지 |
+| `err(msg)` | `\033[91m[오류]\033[0m msg` | 오류 메시지 |
+
+**상태별 색상:**
+
+| 상태 | 색상 |
+|------|------|
+| RESERVED | BYELLOW (밝은 노랑) |
+| PRODUCING | BMAGENTA (밝은 마젠타) |
+| CONFIRMED | BCYAN (밝은 하늘) |
+| RELEASED | BGREEN (밝은 초록) |
+| REJECTED | DIM (회색) |
+| 재고 여유 | BGREEN |
+| 재고 부족 | BYELLOW |
+| 재고 고갈 | BRED |
 
 ---
 
