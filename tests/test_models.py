@@ -21,12 +21,13 @@ class TestSample(unittest.TestCase):
 
     def test_sample_field_types_are_correct(self):
         from models.sample import Sample
-        field_map = {f.name: f.type for f in fields(Sample)}
-        self.assertEqual(field_map["sample_id"], "str")
-        self.assertEqual(field_map["name"], "str")
-        self.assertEqual(field_map["avg_production_time"], "float")
-        self.assertEqual(field_map["yield_rate"], "float")
-        self.assertEqual(field_map["stock"], "int")
+        import typing
+        hints = typing.get_type_hints(Sample)
+        self.assertIs(hints["sample_id"], str)
+        self.assertIs(hints["name"], str)
+        self.assertIs(hints["avg_production_time"], float)
+        self.assertIs(hints["yield_rate"], float)
+        self.assertIs(hints["stock"], int)
 
     def test_sample_is_mutable_dataclass(self):
         from models.sample import Sample
