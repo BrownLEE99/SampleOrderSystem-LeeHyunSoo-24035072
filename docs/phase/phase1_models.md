@@ -204,10 +204,10 @@ JSON에서는 `null`로 저장되며 역직렬화 시 그대로 `None`으로 복
 
 ## 6. 구현 체크리스트
 
-- [ ] `models/__init__.py` 작성
-- [ ] `models/sample.py` — `Sample` dataclass 정의
-- [ ] `models/order.py` — `OrderStatus` Enum + `Order` dataclass 정의
-- [ ] `models/production_job.py` — `ProductionJob` dataclass 정의
-- [ ] 모든 필드에 타입 힌트 적용 확인
-- [ ] docstring 없음 확인 (함수명/타입으로 의도 표현)
-- [ ] 비즈니스 로직 없음 확인
+- [x] `models/__init__.py` 작성
+- [x] `models/sample.py` — `Sample` dataclass 정의
+- [x] `models/order.py` — `OrderStatus` Enum + `Order` dataclass 정의
+- [x] `models/production_job.py` — `ProductionJob` dataclass 정의
+- [x] 모든 필드에 타입 힌트 적용 확인
+- [x] docstring 없음 확인 (함수명/타입으로 의도 표현)
+- [x] 비즈니스 로직 없음 확인
