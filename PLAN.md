@@ -269,7 +269,7 @@ def main():
 
 ---
 
-## Phase 6: Tests
+## [완료] Phase 6: Tests
 
 ### 6-1. `tests/test_sample_controller.py`
 
@@ -362,10 +362,10 @@ def main():
 - [ ] `data/production_queue.json`
 
 ### Tests
-- [ ] `tests/__init__.py`
-- [ ] `tests/test_sample_controller.py`
-- [ ] `tests/test_order_controller.py`
-- [ ] `tests/test_production_controller.py`
+- [x] `tests/__init__.py`
+- [x] `tests/test_sample_controller.py`
+- [x] `tests/test_order_controller.py`
+- [x] `tests/test_production_controller.py`
 
 ---
 

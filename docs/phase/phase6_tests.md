@@ -612,10 +612,10 @@ self.assertEqual(saved.status, "CONFIRMED")
 
 ## 8. 구현 체크리스트
 
-- [ ] `tests/__init__.py` 작성 (빈 파일)
-- [ ] `tests/test_sample_controller.py` — 11개 테스트 케이스
-- [ ] `tests/test_order_controller.py` — 15개 테스트 케이스
-- [ ] `tests/test_production_controller.py` — 9개 테스트 케이스
-- [ ] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)
-- [ ] 명명 규칙 `test_<동작>_<조건>_<기대결과>` 준수 확인
-- [ ] `python -m unittest discover tests` 통과 확인
+- [x] `tests/__init__.py` 작성 (빈 파일)
+- [x] `tests/test_sample_controller.py` — 11개 테스트 케이스
+- [x] `tests/test_order_controller.py` — 15개 테스트 케이스
+- [x] `tests/test_production_controller.py` — 9개 테스트 케이스
+- [x] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)
+- [x] 명명 규칙 `test_<동작>_<조건>_<기대결과>` 준수 확인
+- [x] `python -m unittest discover tests` 통과 확인
