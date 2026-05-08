@@ -121,6 +121,23 @@ class TestProductionController(unittest.TestCase):
 
         self.assertIn("ORD-20260508-0001", completed)
 
+    def test_tick_completed_job_adds_net_qty_to_sample_stock(self):
+        from models.sample import Sample
+        job   = _make_job(status="RUNNING", total_time=10.0, started_minutes_ago=20)
+        order = _make_order(status="PRODUCING")
+        sample = Sample("S-001", "실리콘 웨이퍼", 0.5, 0.92, 30)
+
+        self.production_repo.find_running.return_value = job
+        self.production_repo.find_waiting.return_value = []
+        self.order_repo.find_by_id.return_value = order
+        self.sample_repo.find_by_id.return_value = sample
+
+        self.ctrl.tick()
+
+        # 30(기존) + 206(생산) - 200(주문) = 36
+        self.assertEqual(sample.stock, 36)
+        self.sample_repo.save.assert_called_once_with(sample)
+
     def test_actual_qty_calculation_uses_yield_buffer(self):
         shortage  = 170
         yield_rate = 0.92

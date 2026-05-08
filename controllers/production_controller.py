@@ -37,9 +37,15 @@ class ProductionController:
     def _complete_job(self, job) -> None:
         now = datetime.now().isoformat(timespec="seconds")
         order = self._order_repo.find_by_id(job.order_id)
+        sample = self._sample_repo.find_by_id(job.sample_id)
+
+        sample.stock += job.actual_production_qty - order.quantity
+        self._sample_repo.save(sample)
+
         order.status = OrderStatus.CONFIRMED.value
         order.updated_at = now
         self._order_repo.save(order)
+
         job.status = "DONE"
         self._production_repo.save(job)
 
