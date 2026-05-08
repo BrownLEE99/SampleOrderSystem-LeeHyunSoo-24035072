@@ -101,7 +101,7 @@ class BaseRepository:
 
 ---
 
-## Phase 3: Controllers (비즈니스 로직)
+## [완료] Phase 3: Controllers (비즈니스 로직)
 
 ### 3-1. `controllers/sample_controller.py`
 
@@ -338,11 +338,11 @@ def main():
 - [x] `repositories/production_repository.py`
 
 ### Controllers
-- [ ] `controllers/__init__.py`
-- [ ] `controllers/sample_controller.py`
-- [ ] `controllers/order_controller.py`
-- [ ] `controllers/production_controller.py`
-- [ ] `controllers/release_controller.py`
+- [x] `controllers/__init__.py`
+- [x] `controllers/sample_controller.py`
+- [x] `controllers/order_controller.py`
+- [x] `controllers/production_controller.py`
+- [x] `controllers/release_controller.py`
 
 ### Views
 - [ ] `views/__init__.py`

@@ -517,12 +517,12 @@ release_ctrl     = ReleaseController(order_repo)
 
 ## 7. 구현 체크리스트
 
-- [ ] `controllers/__init__.py` 작성
-- [ ] `controllers/sample_controller.py` — 등록/조회/검색 + 유효성 검사
-- [ ] `controllers/order_controller.py` — 생성/승인/거절 + 상태 전이
-- [ ] `controllers/production_controller.py` — tick + 상태 조회
-- [ ] `controllers/release_controller.py` — CONFIRMED 조회 + 출고 처리
-- [ ] 모든 상태 전이는 Controller에서만 수행 확인
-- [ ] `math.ceil` import 확인 (생산량 계산 필수)
-- [ ] `datetime.fromisoformat()` 사용 (문자열 → datetime 변환)
-- [ ] View/JSON 직접 접근 없음 확인
+- [x] `controllers/__init__.py` 작성
+- [x] `controllers/sample_controller.py` — 등록/조회/검색 + 유효성 검사
+- [x] `controllers/order_controller.py` — 생성/승인/거절 + 상태 전이
+- [x] `controllers/production_controller.py` — tick + 상태 조회
+- [x] `controllers/release_controller.py` — CONFIRMED 조회 + 출고 처리
+- [x] 모든 상태 전이는 Controller에서만 수행 확인
+- [x] `math.ceil` import 확인 (생산량 계산 필수)
+- [x] `datetime.fromisoformat()` 사용 (문자열 → datetime 변환)
+- [x] View/JSON 직접 접근 없음 확인
