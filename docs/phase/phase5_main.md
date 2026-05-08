@@ -272,7 +272,6 @@ def run_monitoring(
             and o.status in (
                 OrderStatus.RESERVED.value,
                 OrderStatus.PRODUCING.value,
-                OrderStatus.CONFIRMED.value,
             )
         )
         if s.stock == 0:

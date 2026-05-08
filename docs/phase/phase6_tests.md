@@ -542,7 +542,7 @@ if __name__ == "__main__":
 | `test_tick_completed_job_sets_order_confirmed` | 생산 완료 → 주문 CONFIRMED |
 | `test_tick_completed_job_marks_job_done` | 완료된 작업 상태 DONE |
 | `test_tick_completed_job_starts_next_waiting` | 완료 후 다음 WAITING → RUNNING |
-| `test_tick_completed_job_adds_net_qty_to_sample_stock` | 완료 후 재고 = 기존 + 생산량 − 주문량 |
+| `test_tick_completed_job_adds_net_qty_to_sample_stock` | 완료 후 재고 = 기존 + 생산량 (주문량 차감 없음) |
 | `test_tick_incomplete_job_keeps_producing` | 미완료 시 상태 유지 |
 | `test_tick_no_running_starts_waiting_if_exists` | RUNNING 없을 때 WAITING 시작 |
 | `test_tick_returns_completed_order_ids` | 완료된 order_id 반환 |
@@ -564,6 +564,7 @@ if __name__ == "__main__":
 | `TestRunMonitoring` | `test_run_monitoring_labels_여유_when_stock_exceeds_demand` | 재고 > 수요 → "여유" 레이블 |
 | | `test_run_monitoring_labels_부족_when_stock_less_than_demand` | 재고 < 수요 → "부족" 레이블 |
 | | `test_run_monitoring_labels_고갈_when_stock_is_zero` | 재고 0 → "고갈" 레이블 |
+| | `test_run_monitoring_excludes_confirmed_orders_from_demand` | CONFIRMED 주문은 수요 집계 제외 (승인 시 이미 재고 차감) |
 | | `test_run_monitoring_excludes_rejected_orders_from_demand` | REJECTED 주문은 수요 집계 제외 |
 | | `test_run_monitoring_passes_correct_order_counts` | 상태별 주문 건수 정확성 |
 | `TestRunApprovalMenu` | `test_run_approval_menu_returns_immediately_when_no_reserved_orders` | 대기 주문 없으면 즉시 반환 |
@@ -605,7 +606,7 @@ python -m unittest discover tests -v
 ```
 ......................................................................
 ----------------------------------------------------------------------
-Ran 167 tests in 0.270s
+Ran 168 tests in 0.270s
 
 OK
 ```
@@ -649,7 +650,7 @@ self.assertEqual(saved.status, "CONFIRMED")
 - [x] `tests/test_sample_controller.py` — 11개 테스트 케이스
 - [x] `tests/test_order_controller.py` — 15개 테스트 케이스
 - [x] `tests/test_production_controller.py` — 10개 테스트 케이스
-- [x] `tests/test_main.py` — 23개 테스트 케이스 (메뉴 핸들러 + 라우팅)
+- [x] `tests/test_main.py` — 24개 테스트 케이스 (메뉴 핸들러 + 라우팅)
 - [x] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)
 - [x] 명명 규칙 `test_<동작>_<조건>_<기대결과>` 준수 확인
 - [x] `python -m unittest discover tests` 통과 확인

@@ -140,7 +140,7 @@ order_id = f"ORD-{date_str}-{sequence}"
 active_demand = sum(
     o.quantity for o in orders
     if o.sample_id == sample_id
-    and o.status in ("RESERVED", "PRODUCING", "CONFIRMED")
+    and o.status in ("RESERVED", "PRODUCING")
 )
 
 if stock == 0:
