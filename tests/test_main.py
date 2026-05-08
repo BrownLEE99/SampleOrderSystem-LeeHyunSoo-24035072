@@ -106,6 +106,27 @@ class TestRunMonitoring(unittest.TestCase):
         label = self._run(stock=0, active_orders_qty=[100])
         self.assertEqual(label, "고갈")
 
+    def test_run_monitoring_excludes_confirmed_orders_from_demand(self):
+        from main import run_monitoring
+        sample_ctrl = MagicMock()
+        order_repo = MagicMock()
+        monitoring_view = MagicMock()
+
+        # CONFIRMED 승인 시 stock이 이미 차감됐으므로 active_demand에 포함하면 이중계산
+        sample = _make_sample(stock=50)
+        sample_ctrl.get_all_samples.return_value = [sample]
+
+        orders = [
+            _make_order(status="CONFIRMED", quantity=1000),
+            _make_order(status="RESERVED", quantity=10),
+        ]
+        order_repo.find_all.return_value = orders
+
+        run_monitoring(sample_ctrl, order_repo, monitoring_view)
+
+        stock_status = monitoring_view.show_monitoring.call_args[0][1]
+        self.assertEqual(stock_status[0]["label"], "여유")  # 10 < 50
+
     def test_run_monitoring_excludes_rejected_orders_from_demand(self):
         from main import run_monitoring
         from models.order import Order
