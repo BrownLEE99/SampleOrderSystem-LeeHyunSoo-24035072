@@ -120,7 +120,14 @@ class Order:
 
 ```python
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional
+
+
+class ProductionJobStatus(str, Enum):
+    WAITING = "WAITING"
+    RUNNING = "RUNNING"
+    DONE    = "DONE"
 
 
 @dataclass
@@ -133,7 +140,7 @@ class ProductionJob:
     total_production_time: float  # 총 생산시간(분) = avg_production_time * actual_qty
     enqueued_at: str            # 큐 등록 시각 (ISO 8601)
     started_at: Optional[str]   # 생산 시작 시각 (ISO 8601), WAITING 중에는 None
-    status: str                 # "WAITING" | "RUNNING"
+    status: ProductionJobStatus  # WAITING | RUNNING | DONE
 ```
 
 ### 필드 상세
@@ -148,7 +155,7 @@ class ProductionJob:
 | `total_production_time` | `float` | `165.0` | 분 단위 |
 | `enqueued_at` | `str` | `"2026-05-08T09:35:00"` | FIFO 정렬 기준 |
 | `started_at` | `str \| None` | `"2026-05-08T09:40:00"` | 완료 판정 기준 시각 |
-| `status` | `str` | `"RUNNING"` | `"WAITING"` 또는 `"RUNNING"` |
+| `status` | `ProductionJobStatus` | `"RUNNING"` | `WAITING` / `RUNNING` / `DONE` |
 
 ### `status` 상태 의미
 
@@ -156,6 +163,7 @@ class ProductionJob:
 |----|------|--------------|
 | `"WAITING"` | 큐에 대기 중, 아직 처리 시작 전 | `None` |
 | `"RUNNING"` | 현재 생산 중 (항상 1건 이하) | ISO 8601 문자열 |
+| `"DONE"` | 생산 완료 (tick()에서 _complete_job 후 전환) | ISO 8601 문자열 |
 
 ### 생산량 계산 공식 (참고)
 

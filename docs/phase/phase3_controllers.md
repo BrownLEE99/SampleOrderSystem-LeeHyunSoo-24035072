@@ -64,6 +64,9 @@ class SampleController:
     def get_all_samples(self) -> list[Sample]:
         return self._repo.find_all()
 
+    def total_stock(self) -> int:
+        return sum(s.stock for s in self._repo.find_all())
+
     def get_sample_by_id(self, sample_id: str) -> Sample | None:
         return self._repo.find_by_id(sample_id)
 
@@ -81,6 +84,7 @@ class SampleController:
 |--------|----------|------|------|
 | `register_sample(name, avg_time, yield_rate, stock)` | `str, float, float, int` | `Sample` | `ValueError` (유효성 실패) |
 | `get_all_samples()` | — | `list[Sample]` | — |
+| `total_stock()` | — | `int` | — |
 | `get_sample_by_id(sample_id)` | `str` | `Sample \| None` | — |
 | `search_samples(keyword)` | `str` | `list[Sample]` | — |
 
@@ -113,10 +117,14 @@ sample_id = f"S-{str(len(all_samples) + 1).zfill(3)}"
 import math
 from datetime import datetime
 from models.order import Order, OrderStatus
-from models.production_job import ProductionJob
+from models.production_job import ProductionJob, ProductionJobStatus
+from models.sample import Sample
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
+from utils.datetime_utils import now_str
+
+PRODUCTION_EFFICIENCY_FACTOR: float = 0.9
 
 
 class OrderController:
@@ -142,7 +150,7 @@ class OrderController:
         date_str = datetime.now().strftime("%Y%m%d")
         sequence = str(len(all_orders) + 1).zfill(4)
         order_id = f"ORD-{date_str}-{sequence}"
-        now = datetime.now().isoformat(timespec="seconds")
+        now = now_str()
 
         order = Order(
             order_id=order_id,
@@ -156,8 +164,18 @@ class OrderController:
         self._order_repo.save(order)
         return order
 
+    def get_all_orders(self) -> list[Order]:
+        return self._order_repo.find_all()
+
     def get_reserved_orders(self) -> list[Order]:
         return self._order_repo.find_by_status(OrderStatus.RESERVED.value)
+
+    def count_by_status(self) -> dict[str, int]:
+        counts = {status.value: 0 for status in OrderStatus}
+        for o in self._order_repo.find_all():
+            if o.status in counts:
+                counts[o.status] += 1
+        return counts
 
     def approve_order(self, order_id: str) -> dict:
         order = self._order_repo.find_by_id(order_id)
@@ -167,46 +185,50 @@ class OrderController:
             raise ValueError(f"RESERVED 상태인 주문만 승인할 수 있습니다. 현재 상태: {order.status}")
 
         sample = self._sample_repo.find_by_id(order.sample_id)
-        now = datetime.now().isoformat(timespec="seconds")
 
         if sample.stock >= order.quantity:
-            # 재고 충분 → CONFIRMED
-            sample.stock -= order.quantity
-            order.status = OrderStatus.CONFIRMED.value
-            order.updated_at = now
-            self._sample_repo.save(sample)
-            self._order_repo.save(order)
-            return {"result": "CONFIRMED", "order": order, "sample": sample}
-        else:
-            # 재고 부족 → PRODUCING + 생산 큐 등록
-            shortage = order.quantity - sample.stock
-            actual_qty = math.ceil(shortage / (sample.yield_rate * 0.9))
-            total_time = sample.avg_production_time * actual_qty
+            return self._approve_with_stock(order, sample)
+        return self._approve_with_production(order, sample)
 
-            all_jobs = self._production_repo.find_all()
-            date_str = datetime.now().strftime("%Y%m%d")
-            queue_id = f"PQ-{date_str}-{str(len(all_jobs) + 1).zfill(4)}"
+    def _approve_with_stock(self, order: Order, sample: Sample) -> dict:
+        now = now_str()
+        sample.stock -= order.quantity
+        order.status = OrderStatus.CONFIRMED.value
+        order.updated_at = now
+        self._sample_repo.save(sample)
+        self._order_repo.save(order)
+        return {"result": "CONFIRMED", "order": order, "sample": sample}
 
-            running = self._production_repo.find_running()
-            job_status = "WAITING" if running is not None else "RUNNING"
-            started_at = now if job_status == "RUNNING" else None
+    def _approve_with_production(self, order: Order, sample: Sample) -> dict:
+        now = now_str()
+        shortage = order.quantity - sample.stock
+        actual_qty = math.ceil(shortage / (sample.yield_rate * PRODUCTION_EFFICIENCY_FACTOR))
+        total_time = sample.avg_production_time * actual_qty
 
-            job = ProductionJob(
-                queue_id=queue_id,
-                order_id=order_id,
-                sample_id=order.sample_id,
-                shortage=shortage,
-                actual_production_qty=actual_qty,
-                total_production_time=total_time,
-                enqueued_at=now,
-                started_at=started_at,
-                status=job_status,
-            )
-            order.status = OrderStatus.PRODUCING.value
-            order.updated_at = now
-            self._production_repo.save(job)
-            self._order_repo.save(order)
-            return {"result": "PRODUCING", "order": order, "job": job, "sample": sample}
+        all_jobs = self._production_repo.find_all()
+        date_str = datetime.now().strftime("%Y%m%d")
+        queue_id = f"PQ-{date_str}-{str(len(all_jobs) + 1).zfill(4)}"
+
+        running = self._production_repo.find_running()
+        job_status = ProductionJobStatus.WAITING if running is not None else ProductionJobStatus.RUNNING
+        started_at = now if job_status == ProductionJobStatus.RUNNING else None
+
+        job = ProductionJob(
+            queue_id=queue_id,
+            order_id=order.order_id,
+            sample_id=order.sample_id,
+            shortage=shortage,
+            actual_production_qty=actual_qty,
+            total_production_time=total_time,
+            enqueued_at=now,
+            started_at=started_at,
+            status=job_status,
+        )
+        order.status = OrderStatus.PRODUCING.value
+        order.updated_at = now
+        self._production_repo.save(job)
+        self._order_repo.save(order)
+        return {"result": "PRODUCING", "order": order, "job": job, "sample": sample}
 
     def reject_order(self, order_id: str) -> Order:
         order = self._order_repo.find_by_id(order_id)
@@ -216,7 +238,7 @@ class OrderController:
             raise ValueError(f"RESERVED 상태인 주문만 거절할 수 있습니다. 현재 상태: {order.status}")
 
         order.status = OrderStatus.REJECTED.value
-        order.updated_at = datetime.now().isoformat(timespec="seconds")
+        order.updated_at = now_str()
         self._order_repo.save(order)
         return order
 ```
@@ -226,7 +248,9 @@ class OrderController:
 | 메서드 | 파라미터 | 반환 | 예외 |
 |--------|----------|------|------|
 | `create_order(sample_id, customer, quantity)` | `str, str, int` | `Order` | `ValueError` |
+| `get_all_orders()` | — | `list[Order]` | — |
 | `get_reserved_orders()` | — | `list[Order]` | — |
+| `count_by_status()` | — | `dict[str, int]` | — |
 | `approve_order(order_id)` | `str` | `dict` | `ValueError` |
 | `reject_order(order_id)` | `str` | `Order` | `ValueError` |
 
@@ -294,12 +318,13 @@ order_id = f"ORD-{date_str}-{sequence}"
 ### 전체 코드
 
 ```python
-import math
-from datetime import datetime
+from datetime import datetime, timedelta
 from models.order import OrderStatus
+from models.production_job import ProductionJob, ProductionJobStatus
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
+from utils.datetime_utils import now_str, parse_dt
 
 
 class ProductionController:
@@ -321,7 +346,7 @@ class ProductionController:
             self._start_next_waiting()
             return completed_orders
 
-        started_at = datetime.fromisoformat(running.started_at)
+        started_at = parse_dt(running.started_at)
         elapsed = (datetime.now() - started_at).total_seconds() / 60
 
         if elapsed >= running.total_production_time:
@@ -331,8 +356,8 @@ class ProductionController:
 
         return completed_orders
 
-    def _complete_job(self, job) -> None:
-        now = datetime.now().isoformat(timespec="seconds")
+    def _complete_job(self, job: ProductionJob) -> None:
+        now = now_str()
         order = self._order_repo.find_by_id(job.order_id)
         sample = self._sample_repo.find_by_id(job.sample_id)
 
@@ -343,7 +368,7 @@ class ProductionController:
         order.updated_at = now
         self._order_repo.save(order)
 
-        job.status = "DONE"
+        job.status = ProductionJobStatus.DONE
         self._production_repo.save(job)
 
     def _start_next_waiting(self) -> None:
@@ -351,8 +376,8 @@ class ProductionController:
         if not waiting:
             return
         next_job = waiting[0]
-        next_job.status = "RUNNING"
-        next_job.started_at = datetime.now().isoformat(timespec="seconds")
+        next_job.status = ProductionJobStatus.RUNNING
+        next_job.started_at = now_str()
         self._production_repo.save(next_job)
 
     def get_production_status(self) -> dict:
@@ -361,17 +386,13 @@ class ProductionController:
 
         running_info = None
         if running is not None:
-            started_at = datetime.fromisoformat(running.started_at)
+            started_at = parse_dt(running.started_at)
             elapsed = (datetime.now() - started_at).total_seconds() / 60
             progress = min(elapsed / running.total_production_time * 100, 100.0)
             remaining = max(running.total_production_time - elapsed, 0)
-            estimated_end = datetime.now().replace(microsecond=0)
-            from datetime import timedelta
             estimated_end = datetime.now() + timedelta(minutes=remaining)
-
             order = self._order_repo.find_by_id(running.order_id)
             sample = self._sample_repo.find_by_id(running.sample_id)
-
             running_info = {
                 "job": running,
                 "order": order,
@@ -383,11 +404,10 @@ class ProductionController:
         waiting_info = []
         cumulative_minutes = 0.0
         if running is not None:
-            started_at = datetime.fromisoformat(running.started_at)
+            started_at = parse_dt(running.started_at)
             elapsed = (datetime.now() - started_at).total_seconds() / 60
             cumulative_minutes = max(running.total_production_time - elapsed, 0)
 
-        from datetime import timedelta
         for i, job in enumerate(waiting):
             cumulative_minutes += job.total_production_time
             est_end = datetime.now() + timedelta(minutes=cumulative_minutes)
@@ -465,9 +485,9 @@ CONFIRMED 상태 주문을 출고(RELEASED) 처리한다.
 ### 전체 코드
 
 ```python
-from datetime import datetime
 from models.order import Order, OrderStatus
 from repositories.order_repository import OrderRepository
+from utils.datetime_utils import now_str
 
 
 class ReleaseController:
@@ -485,7 +505,7 @@ class ReleaseController:
             raise ValueError(f"CONFIRMED 상태인 주문만 출고 처리할 수 있습니다. 현재 상태: {order.status}")
 
         order.status = OrderStatus.RELEASED.value
-        order.updated_at = datetime.now().isoformat(timespec="seconds")
+        order.updated_at = now_str()
         self._order_repo.save(order)
         return order
 ```

@@ -604,9 +604,9 @@ python -m unittest discover tests -v
 ### 예상 출력 (성공)
 
 ```
-......................................................................
+...............................................................................
 ----------------------------------------------------------------------
-Ran 168 tests in 0.270s
+Ran 173 tests in 0.270s
 
 OK
 ```
@@ -647,8 +647,8 @@ self.assertEqual(saved.status, "CONFIRMED")
 ## 10. 구현 체크리스트
 
 - [x] `tests/__init__.py` 작성 (빈 파일)
-- [x] `tests/test_sample_controller.py` — 11개 테스트 케이스
-- [x] `tests/test_order_controller.py` — 15개 테스트 케이스
+- [x] `tests/test_sample_controller.py` — 13개 테스트 케이스
+- [x] `tests/test_order_controller.py` — 18개 테스트 케이스
 - [x] `tests/test_production_controller.py` — 10개 테스트 케이스
 - [x] `tests/test_main.py` — 24개 테스트 케이스 (메뉴 핸들러 + 라우팅)
 - [x] 실제 JSON 파일 접근 없음 확인 (MagicMock만 사용)

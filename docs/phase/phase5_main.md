@@ -71,15 +71,15 @@ def main() -> None:
         production_ctrl.tick()
 
         samples     = sample_ctrl.get_all_samples()
-        all_orders  = order_repo.find_all()
+        all_orders  = order_ctrl.get_all_orders()
         total_stock = sum(s.stock for s in samples)
-        producing   = len([o for o in all_orders if o.status == OrderStatus.PRODUCING.value])
+        counts      = order_ctrl.count_by_status()
 
         choice = main_view.show_dashboard_and_menu(
             sample_count=len(samples),
             total_stock=total_stock,
             total_orders=len(all_orders),
-            producing_count=producing,
+            producing_count=counts[OrderStatus.PRODUCING.value],
         )
 
         if choice == "1":
@@ -89,7 +89,7 @@ def main() -> None:
         elif choice == "3":
             run_approval_menu(order_ctrl, sample_ctrl, sample_view)
         elif choice == "4":
-            run_monitoring(sample_ctrl, order_repo, monitoring_view)
+            run_monitoring(sample_ctrl, order_ctrl, monitoring_view)
         elif choice == "5":
             run_production_view(production_ctrl, production_view)
         elif choice == "6":
@@ -254,15 +254,12 @@ def _show_approval_result(result: dict) -> None:
 
 def run_monitoring(
     sample_ctrl: SampleController,
-    order_repo: OrderRepository,
+    order_ctrl: OrderController,
     monitoring_view: MonitoringView,
 ) -> None:
-    all_orders = order_repo.find_all()
-    samples = sample_ctrl.get_all_samples()
-
-    order_counts = {}
-    for status in ("RESERVED", "PRODUCING", "CONFIRMED", "RELEASED"):
-        order_counts[status] = sum(1 for o in all_orders if o.status == status)
+    all_orders   = order_ctrl.get_all_orders()
+    samples      = sample_ctrl.get_all_samples()
+    order_counts = order_ctrl.count_by_status()
 
     stock_status = []
     for s in samples:

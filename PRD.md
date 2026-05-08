@@ -134,7 +134,7 @@ RESERVED 상태의 주문 목록을 조회하고 승인 또는 거절 처리한�
 **재고량 확인:**
 - 시료별 현재 재고 수량
 - 재고 상태 표기:
-  - `여유`: 주문(RESERVED+PRODUCING+CONFIRMED) 대비 재고 충분
+  - `여유`: 주문(RESERVED+PRODUCING) 대비 재고 충분
   - `부족`: 주문 대비 재고 수량 부족
   - `고갈`: 재고 수량 = 0
 
@@ -262,21 +262,30 @@ SampleOrderSystem/
 │   └── release_controller.py
 ├── views/
 │   ├── __init__.py
+│   ├── color.py                       # ANSI 색상 헬퍼
 │   ├── main_view.py
 │   ├── sample_view.py
 │   ├── order_view.py
 │   ├── monitoring_view.py
 │   ├── production_view.py
 │   └── release_view.py
+├── utils/
+│   └── datetime_utils.py              # now_str(), parse_dt() 공통 유틸
 ├── data/
 │   ├── samples.json
 │   ├── orders.json
 │   └── production_queue.json
 └── tests/
     ├── __init__.py
+    ├── test_models.py
+    ├── test_repositories.py
+    ├── test_controllers.py
+    ├── test_views.py
+    ├── test_main.py
     ├── test_sample_controller.py
     ├── test_order_controller.py
-    └── test_production_controller.py
+    ├── test_production_controller.py
+    └── e2e_test.py
 ```
 
 ---

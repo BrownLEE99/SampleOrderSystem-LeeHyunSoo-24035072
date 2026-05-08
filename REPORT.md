@@ -2,7 +2,7 @@
 
 **프로젝트**: 반도체 시료 생산주문관리 시스템 (S-Semi)
 **작업일**: 2026-05-08
-**최종 테스트**: 168개 전원 통과 (OK)
+**최종 테스트**: 173개 전원 통과 (OK)
 **E2E 테스트**: 41개 전원 통과 (OK) — 2026-05-08
 
 ---
@@ -44,7 +44,7 @@ Python + JSON 파일 기반의 콘솔 애플리케이션을 TDD 방식으로 전
 | `repositories/base_repository.py` | 공통 load/save, 파일 없으면 `[]` 초기화 |
 | `repositories/sample_repository.py` | find_by_id, save, find_all |
 | `repositories/order_repository.py` | find_by_id, save, find_all, find_by_status |
-| `repositories/production_repository.py` | find_active_job, save, find_all |
+| `repositories/production_repository.py` | find_running, find_waiting, find_all, save |
 
 ---
 
@@ -95,19 +95,19 @@ total_time = avg_production_time * actual_qty
 **GREEN**: 메인 루프 및 메뉴 핸들러 구현
 
 - 메뉴 진입마다 `ProductionController.tick()` 호출로 생산 완료 자동 처리
-- 각 메뉴 핸들러 (`run_sample_menu`, `run_order_menu`, `run_approval_menu`, `run_monitoring_menu`, `run_production_menu`, `run_release_menu`) 구현
+- 각 메뉴 핸들러 (`run_sample_menu`, `run_order_menu`, `run_approval_menu`, `run_monitoring`, `run_production_view`, `run_release_menu`) 구현
 
 ---
 
 ## Phase 6 — 전용 테스트 보강 (커밋: `5021048` → `dfbbc42`)
 
-Controller별 독립 테스트 파일 3개, 35개 케이스 추가
+Controller별 독립 테스트 파일 3개, 41개 케이스 추가
 
 | 파일 | 케이스 수 | 주요 커버리지 |
 |------|-----------|---------------|
-| `tests/test_sample_controller.py` | 11 | 등록, 중복 ID, 수율 범위 검증 등 |
-| `tests/test_order_controller.py` | 13 | 재고 충분/부족 분기, REJECTED, 존재하지 않는 주문 |
-| `tests/test_production_controller.py` | 11 | tick 완료 감지, DONE 상태 건너뜀, 큐 없을 때 |
+| `tests/test_sample_controller.py` | 13 | 등록, 중복 ID, 수율 범위 검증, total_stock 등 |
+| `tests/test_order_controller.py` | 18 | 재고 충분/부족 분기, REJECTED, 존재하지 않는 주문, count_by_status 등 |
+| `tests/test_production_controller.py` | 10 | tick 완료 감지, DONE 상태 건너뜀, 큐 없을 때 |
 
 ---
 
@@ -169,7 +169,7 @@ Controller별 독립 테스트 파일 3개, 35개 케이스 추가
 ## 최종 테스트 결과
 
 ```
-Ran 168 tests in 0.37s
+Ran 173 tests in 0.37s
 OK
 ```
 
@@ -179,9 +179,9 @@ OK
 | Phase 2 | test_repositories.py | 23 |
 | Phase 3 | test_controllers.py | 36 |
 | Phase 4 | test_views.py | 30 |
-| Phase 5 | test_main.py | 25 |
-| Phase 6 | test_sample/order/production_controller.py | 35 |
-| **합계** | | **168** |
+| Phase 5 | test_main.py | 24 |
+| Phase 6 | test_sample/order/production_controller.py | 41 |
+| **합계** | | **173** |
 
 ---
 
