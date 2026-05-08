@@ -1,27 +1,28 @@
 from models.sample import Sample
+from views.color import C, SEP, DASH, ok, err
 
 PAGE_SIZE = 10
 
 
 class SampleView:
     def show_sample_menu(self) -> str:
-        print("=" * 60)
-        print("  [시료 관리]")
-        print("=" * 60)
-        print("[1] 시료 등록")
-        print("[2] 시료 조회")
-        print("[3] 시료 검색")
-        print("[0] 돌아가기")
-        return input("선택 > ").strip()
+        print(SEP)
+        print(f"  {C.BOLD}{C.CYAN}[ 시료 관리 ]{C.RESET}")
+        print(SEP)
+        print(f"  {C.BYELLOW}[1]{C.RESET}  시료 등록")
+        print(f"  {C.BYELLOW}[2]{C.RESET}  시료 조회")
+        print(f"  {C.BYELLOW}[3]{C.RESET}  시료 검색")
+        print(f"  {C.BRED}[0]{C.RESET}  돌아가기")
+        return input(f"{C.YELLOW}선택 > {C.RESET}").strip()
 
     def input_sample_data(self) -> dict:
-        print("=" * 60)
-        print("  [시료 등록]")
-        print("=" * 60)
-        name = input("시료명: ").strip()
-        avg_time_str = input("평균 생산시간 (분/ea): ").strip()
-        yield_str = input("수율 (예: 0.92): ").strip()
-        stock_str = input("초기 재고 수량 (ea): ").strip()
+        print(SEP)
+        print(f"  {C.BOLD}{C.CYAN}[ 시료 등록 ]{C.RESET}")
+        print(SEP)
+        name         = input(f"  {C.BWHITE}시료명{C.RESET}                : ").strip()
+        avg_time_str = input(f"  {C.BWHITE}평균 생산시간{C.RESET} (분/ea)  : ").strip()
+        yield_str    = input(f"  {C.BWHITE}수율{C.RESET} (예: 0.92)       : ").strip()
+        stock_str    = input(f"  {C.BWHITE}초기 재고 수량{C.RESET} (ea)   : ").strip()
         return {
             "name": name,
             "avg_production_time_str": avg_time_str,
@@ -30,49 +31,58 @@ class SampleView:
         }
 
     def show_samples(self, samples: list[Sample], page: int, total_pages: int) -> str:
-        print("=" * 60)
-        print(f"  [시료 목록]  (페이지 {page} / {total_pages})")
-        print("=" * 60)
-        print(f"  {'ID':<8} {'시료명':<22} {'생산시간':>10} {'수율':>7} {'재고':>8}")
-        print("-" * 60)
+        print(SEP)
+        print(
+            f"  {C.BOLD}{C.CYAN}[ 시료 목록 ]{C.RESET}"
+            f"  {C.DIM}페이지 {page} / {total_pages}{C.RESET}"
+        )
+        print(SEP)
+        print(
+            f"  {C.DIM}{'ID':<8} {'시료명':<22} {'생산시간':>10} {'수율':>7} {'재고':>8}{C.RESET}"
+        )
+        print(DASH)
         start = (page - 1) * PAGE_SIZE
-        end = start + PAGE_SIZE
-        for s in samples[start:end]:
+        for s in samples[start:start + PAGE_SIZE]:
+            stock_color = C.BGREEN if s.stock > 0 else C.BRED
             print(
-                f"  {s.sample_id:<8} {s.name:<22} "
-                f"{s.avg_production_time:>7.1f}분/ea "
-                f"{s.yield_rate * 100:>5.1f}% "
-                f"{s.stock:>6} ea"
+                f"  {C.BYELLOW}{s.sample_id:<8}{C.RESET} {s.name:<22}"
+                f" {C.DIM}{s.avg_production_time:>7.1f}분/ea"
+                f" {s.yield_rate * 100:>5.1f}%{C.RESET}"
+                f" {stock_color}{s.stock:>6} ea{C.RESET}"
             )
-        print("=" * 60)
+        print(SEP)
         nav = []
         if page < total_pages:
-            nav.append("[N] 다음")
+            nav.append(f"{C.BYELLOW}[N]{C.RESET} 다음")
         if page > 1:
-            nav.append("[P] 이전")
-        nav.append("[0] 돌아가기")
+            nav.append(f"{C.BYELLOW}[P]{C.RESET} 이전")
+        nav.append(f"{C.BRED}[0]{C.RESET} 돌아가기")
         print("  " + "  ".join(nav))
-        return input("선택 > ").strip().upper()
+        return input(f"{C.YELLOW}선택 > {C.RESET}").strip().upper()
 
     def input_search_keyword(self) -> str:
-        print("=" * 60)
-        print("  [시료 검색]")
-        print("=" * 60)
-        return input("검색어 (시료명 또는 ID): ").strip()
+        print(SEP)
+        print(f"  {C.BOLD}{C.CYAN}[ 시료 검색 ]{C.RESET}")
+        print(SEP)
+        return input(f"  검색어 (시료명 또는 ID): ").strip()
 
     def show_search_result(self, samples: list[Sample]) -> None:
         if not samples:
-            print("[오류] 검색 결과가 없습니다.")
+            print(err("검색 결과가 없습니다."))
             return
-        print("=" * 60)
-        print(f"  검색 결과: {len(samples)}건")
-        print("-" * 60)
+        print(SEP)
+        print(f"  검색 결과: {C.BYELLOW}{len(samples)}건{C.RESET}")
+        print(DASH)
         for s in samples:
-            print(f"  {s.sample_id}  {s.name}  재고: {s.stock} ea")
-        print("=" * 60)
+            stock_color = C.BGREEN if s.stock > 0 else C.BRED
+            print(
+                f"  {C.BYELLOW}{s.sample_id}{C.RESET}  {s.name}"
+                f"  재고: {stock_color}{s.stock} ea{C.RESET}"
+            )
+        print(SEP)
 
     def show_register_result(self, sample: Sample) -> None:
-        print(f"[완료] 시료가 등록되었습니다. ID: {sample.sample_id} / {sample.name}")
+        print(ok(f"시료가 등록되었습니다.  ID: {C.BYELLOW}{sample.sample_id}{C.RESET} / {sample.name}"))
 
     def show_error(self, message: str) -> None:
-        print(f"[오류] {message}")
+        print(err(message))

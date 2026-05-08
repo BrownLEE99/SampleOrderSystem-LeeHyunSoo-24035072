@@ -32,7 +32,7 @@ class TestMainView(unittest.TestCase):
             or MainView().show_dashboard_and_menu(0, 0, 0, 0)
         )
         separator = "=" * 60
-        self.assertGreaterEqual(lines.count(separator), 3)
+        self.assertGreaterEqual(sum(1 for l in lines if separator in str(l)), 3)
 
     def test_show_dashboard_and_menu_includes_all_menu_items(self):
         from views.main_view import MainView

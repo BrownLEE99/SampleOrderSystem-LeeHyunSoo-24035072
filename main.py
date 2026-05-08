@@ -1,5 +1,6 @@
 import math
 from models.order import OrderStatus
+from views.color import C, SEP, DASH, badge, ok, err
 from repositories.sample_repository import SampleRepository
 from repositories.order_repository import OrderRepository
 from repositories.production_repository import ProductionRepository
@@ -60,10 +61,10 @@ def main() -> None:
         elif choice == "6":
             run_release_menu(release_ctrl, sample_ctrl, release_view)
         elif choice == "0":
-            print("시스템을 종료합니다.")
+            print(f"\n{C.DIM}시스템을 종료합니다.{C.RESET}")
             break
         else:
-            print("[오류] 올바른 메뉴 번호를 입력하세요.")
+            print(err("올바른 메뉴 번호를 입력하세요."))
 
 
 # ── 시료 관리 ──────────────────────────────────────────────
@@ -98,7 +99,7 @@ def _register_sample(sample_ctrl: SampleController, sample_view: SampleView) -> 
 def _list_samples(sample_ctrl: SampleController, sample_view: SampleView) -> None:
     samples = sample_ctrl.get_all_samples()
     if not samples:
-        print("  등록된 시료가 없습니다.")
+        print(f"  {C.DIM}등록된 시료가 없습니다.{C.RESET}")
         return
     page = 1
     total_pages = max(1, math.ceil(len(samples) / PAGE_SIZE))
@@ -144,22 +145,28 @@ def run_approval_menu(
 ) -> None:
     while True:
         reserved = order_ctrl.get_reserved_orders()
-        print("=" * 60)
-        print("  [주문 승인/거절]")
-        print("=" * 60)
+        print(SEP)
+        print(f"  {C.BOLD}{C.CYAN}[ 주문 승인/거절 ]{C.RESET}")
+        print(SEP)
         if not reserved:
-            print("  처리 대기 중인 주문이 없습니다.")
-            print("=" * 60)
-            input("계속하려면 Enter를 누르세요...")
+            print(f"  {C.DIM}처리 대기 중인 주문이 없습니다.{C.RESET}")
+            print(SEP)
+            input(f"{C.DIM}계속하려면 Enter를 누르세요...{C.RESET}")
             return
 
-        print(f"  {'번호':<4} {'주문번호':<22} {'시료':<8} {'고객명':<22} {'수량':>6}")
-        print("-" * 60)
+        print(f"  {C.DIM}{'번호':<4} {'주문번호':<22} {'시료':<8} {'고객명':<22} {'수량':>6}{C.RESET}")
+        print(DASH)
         for i, o in enumerate(reserved, 1):
-            print(f"  {i:<4} {o.order_id:<22} {o.sample_id:<8} {o.customer[:20]:<22} {o.quantity:>5} ea")
-        print("=" * 60)
+            print(
+                f"  {C.BYELLOW}{i:<4}{C.RESET}"
+                f" {C.BWHITE}{o.order_id:<22}{C.RESET}"
+                f" {C.BYELLOW}{o.sample_id:<8}{C.RESET}"
+                f" {o.customer[:20]:<22}"
+                f" {C.BYELLOW}{o.quantity:>5} ea{C.RESET}"
+            )
+        print(SEP)
 
-        sel = input("처리할 번호 선택 (0: 돌아가기) > ").strip()
+        sel = input(f"{C.YELLOW}처리할 번호 선택 (0: 돌아가기) > {C.RESET}").strip()
         if sel == "0":
             return
         try:
@@ -167,54 +174,57 @@ def run_approval_menu(
             if not (0 <= idx < len(reserved)):
                 raise ValueError
         except ValueError:
-            print("[오류] 올바른 번호를 입력하세요.")
+            print(err("올바른 번호를 입력하세요."))
             continue
 
         selected_order = reserved[idx]
-        print(f"\n선택된 주문: {selected_order.order_id}")
-        print("[1] 승인")
-        print("[2] 거절")
-        print("[0] 취소")
-        action = input("선택 > ").strip()
+        print(f"\n  선택된 주문: {C.BWHITE}{selected_order.order_id}{C.RESET}")
+        print(f"  {C.BGREEN}[1]{C.RESET}  승인")
+        print(f"  {C.BRED}[2]{C.RESET}  거절")
+        print(f"  {C.DIM}[0]{C.RESET}  취소")
+        action = input(f"{C.YELLOW}선택 > {C.RESET}").strip()
 
         if action == "1":
             try:
                 result = order_ctrl.approve_order(selected_order.order_id)
                 _show_approval_result(result)
             except ValueError as e:
-                print(f"[오류] {e}")
+                print(err(str(e)))
             return
         elif action == "2":
             try:
                 order_ctrl.reject_order(selected_order.order_id)
-                print(f"[완료] 주문 {selected_order.order_id}이(가) 거절되었습니다.")
+                print(ok(f"주문 {C.BWHITE}{selected_order.order_id}{C.RESET}이(가) 거절되었습니다."))
             except ValueError as e:
-                print(f"[오류] {e}")
+                print(err(str(e)))
             return
         elif action == "0":
             continue
         else:
-            print("[오류] 올바른 번호를 입력하세요.")
+            print(err("올바른 번호를 입력하세요."))
 
 
 def _show_approval_result(result: dict) -> None:
-    print("=" * 60)
+    print(SEP)
     if result["result"] == "CONFIRMED":
         order  = result["order"]
         sample = result["sample"]
-        print("[완료] 주문이 승인되었습니다.")
-        print(f"  결과: 재고 충분 → [CONFIRMED]")
-        print(f"  주문번호: {order.order_id}")
-        print(f"  재고 잔여: {sample.stock} ea")
+        print(ok("주문이 승인되었습니다."))
+        print(f"  결과      : 재고 충분 → {badge('CONFIRMED')}")
+        print(f"  주문번호  : {C.BWHITE}{order.order_id}{C.RESET}")
+        print(f"  재고 잔여 : {C.BGREEN}{sample.stock} ea{C.RESET}")
     else:
         order = result["order"]
         job   = result["job"]
-        print("[완료] 주문이 승인되었습니다.")
-        print(f"  결과: 재고 부족 → [PRODUCING]")
-        print(f"  주문번호: {order.order_id}")
-        print(f"  부족분: {job.shortage} ea  |  실생산량: {job.actual_production_qty} ea")
-        print(f"  예상 생산시간: {job.total_production_time:.1f}분")
-    print("=" * 60)
+        print(ok("주문이 승인되었습니다."))
+        print(f"  결과      : 재고 부족 → {badge('PRODUCING')}")
+        print(f"  주문번호  : {C.BWHITE}{order.order_id}{C.RESET}")
+        print(
+            f"  부족분    : {C.BRED}{job.shortage} ea{C.RESET}"
+            f"  |  실생산량: {C.BGREEN}{job.actual_production_qty} ea{C.RESET}"
+        )
+        print(f"  예상시간  : {C.BYELLOW}{job.total_production_time:.1f}분{C.RESET}")
+    print(SEP)
 
 
 # ── 모니터링 ───────────────────────────────────────────────

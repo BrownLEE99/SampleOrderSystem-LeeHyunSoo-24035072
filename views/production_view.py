@@ -1,42 +1,59 @@
+from views.color import C, SEP, DASH
+
+
 class ProductionView:
     def show_production_status(self, status: dict) -> None:
-        print("=" * 60)
-        print("  [생산라인 조회]")
-        print("=" * 60)
+        print(SEP)
+        print(f"  {C.BOLD}{C.CYAN}[ 생산라인 조회 ]{C.RESET}")
+        print(SEP)
 
         running = status["running"]
         if running is None:
-            print("  현재 생산 중인 작업이 없습니다.")
+            print(f"  {C.DIM}현재 생산 중인 작업이 없습니다.{C.RESET}")
         else:
-            job = running["job"]
-            order = running["order"]
-            sample = running["sample"]
+            job     = running["job"]
+            order   = running["order"]
+            sample  = running["sample"]
             progress = running["progress"]
-            est_end = running["estimated_end"]
+            est_end  = running["estimated_end"]
 
             filled = int(progress / 5)
-            bar = "█" * filled + "░" * (20 - filled)
+            bar = (
+                f"{C.CYAN}{'█' * filled}{C.RESET}"
+                f"{C.DIM}{'░' * (20 - filled)}{C.RESET}"
+            )
 
-            print("[현재 생산 중]")
-            print(f"  주문번호  : {order.order_id}")
-            print(f"  시료      : {sample.sample_id} / {sample.name}")
-            print(f"  주문량    : {order.quantity} ea  |  부족분: {job.shortage} ea  |  실생산량: {job.actual_production_qty} ea")
-            print(f"  진행률    : {bar}  {progress:.1f}%")
-            print(f"  완료 예정 : {est_end}")
+            print(f"  {C.BOLD}{C.BMAGENTA}[ 현재 생산 중 ]{C.RESET}")
+            print(DASH)
+            print(f"  주문번호  : {C.BWHITE}{order.order_id}{C.RESET}")
+            print(f"  시료      : {C.BYELLOW}{sample.sample_id}{C.RESET} / {sample.name}")
+            print(
+                f"  주문량    : {C.BYELLOW}{order.quantity} ea{C.RESET}"
+                f"  |  부족분: {C.BRED}{job.shortage} ea{C.RESET}"
+                f"  |  실생산량: {C.BGREEN}{job.actual_production_qty} ea{C.RESET}"
+            )
+            print(f"  진행률    : {bar}  {C.BCYAN}{progress:.1f}%{C.RESET}")
+            print(f"  완료 예정 : {C.DIM}{est_end}{C.RESET}")
 
         waiting_list = status["waiting"]
-        print("-" * 60)
+        print(DASH)
         if not waiting_list:
-            print("  대기 중인 작업이 없습니다.")
+            print(f"  {C.DIM}대기 중인 작업이 없습니다.{C.RESET}")
         else:
-            print(f"[대기 목록]  ({len(waiting_list)}건)")
+            print(f"  {C.BOLD}[ 대기 목록 ]{C.RESET}  {C.BYELLOW}{len(waiting_list)}건{C.RESET}")
+            print(DASH)
             for item in waiting_list:
-                job = item["job"]
-                order = item["order"]
+                job    = item["job"]
+                order  = item["order"]
                 sample = item["sample"]
                 est_end = item["estimated_end"]
-                print(f"  #{item['rank']}  {order.order_id}  {sample.sample_id} / {sample.name}  {order.quantity} ea")
-                print(f"       → 예상완료: {est_end}")
+                print(
+                    f"  {C.DIM}#{item['rank']}{C.RESET}  "
+                    f"{C.BWHITE}{order.order_id}{C.RESET}  "
+                    f"{C.BYELLOW}{sample.sample_id}{C.RESET} / {sample.name}  "
+                    f"{C.BYELLOW}{order.quantity} ea{C.RESET}"
+                )
+                print(f"       {C.DIM}→ 예상완료: {est_end}{C.RESET}")
 
-        print("=" * 60)
-        input("계속하려면 Enter를 누르세요...")
+        print(SEP)
+        input(f"{C.DIM}계속하려면 Enter를 누르세요...{C.RESET}")
