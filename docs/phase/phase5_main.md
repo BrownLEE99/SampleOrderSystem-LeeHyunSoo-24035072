@@ -410,10 +410,10 @@ except ValueError as e:
 
 ## 7. 구현 체크리스트
 
-- [ ] 모든 Repository/Controller/View 인스턴스 생성 확인
-- [ ] `production_ctrl.tick()` 메인 루프 최상단 호출 확인
-- [ ] 대시보드 통계 데이터 정확성 확인 (총 재고, PRODUCING 건수)
-- [ ] 메뉴 번호별 분기 처리 (`"1"` ~ `"6"`, `"0"`)
-- [ ] 잘못된 입력 시 오류 메시지 출력 확인
-- [ ] `if __name__ == "__main__": main()` 작성
-- [ ] REJECTED 주문은 생산라인 대기 건수에 미포함 확인
+- [x] 모든 Repository/Controller/View 인스턴스 생성 확인
+- [x] `production_ctrl.tick()` 메인 루프 최상단 호출 확인
+- [x] 대시보드 통계 데이터 정확성 확인 (총 재고, PRODUCING 건수)
+- [x] 메뉴 번호별 분기 처리 (`"1"` ~ `"6"`, `"0"`)
+- [x] 잘못된 입력 시 오류 메시지 출력 확인
+- [x] `if __name__ == "__main__": main()` 작성
+- [x] REJECTED 주문은 생산라인 대기 건수에 미포함 확인

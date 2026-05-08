@@ -251,7 +251,7 @@ queue_id = f"PQ-{date_str}-{str(len(all_jobs)+1).zfill(4)}"
 
 ---
 
-## Phase 5: main.py (메인 루프)
+## [완료] Phase 5: main.py (메인 루프)
 
 ```python
 def main():
@@ -354,7 +354,7 @@ def main():
 - [x] `views/release_view.py`
 
 ### Entry Point
-- [ ] `main.py`
+- [x] `main.py`
 
 ### Data
 - [ ] `data/samples.json`
