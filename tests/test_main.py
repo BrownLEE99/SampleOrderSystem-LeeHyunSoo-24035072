@@ -79,7 +79,7 @@ class TestRunMonitoring(unittest.TestCase):
     def _run(self, stock, active_orders_qty):
         from main import run_monitoring
         sample_ctrl = MagicMock()
-        order_repo = MagicMock()
+        order_ctrl = MagicMock()
         monitoring_view = MagicMock()
 
         sample = _make_sample(stock=stock)
@@ -87,9 +87,10 @@ class TestRunMonitoring(unittest.TestCase):
 
         orders = [_make_order(status="RESERVED", quantity=q)
                   for q in active_orders_qty]
-        order_repo.find_all.return_value = orders
+        order_ctrl.get_all_orders.return_value = orders
+        order_ctrl.count_by_status.return_value = {}
 
-        run_monitoring(sample_ctrl, order_repo, monitoring_view)
+        run_monitoring(sample_ctrl, order_ctrl, monitoring_view)
 
         stock_status = monitoring_view.show_monitoring.call_args[0][1]
         return stock_status[0]["label"]
@@ -109,7 +110,7 @@ class TestRunMonitoring(unittest.TestCase):
     def test_run_monitoring_excludes_confirmed_orders_from_demand(self):
         from main import run_monitoring
         sample_ctrl = MagicMock()
-        order_repo = MagicMock()
+        order_ctrl = MagicMock()
         monitoring_view = MagicMock()
 
         # CONFIRMED 승인 시 stock이 이미 차감됐으므로 active_demand에 포함하면 이중계산
@@ -120,9 +121,10 @@ class TestRunMonitoring(unittest.TestCase):
             _make_order(status="CONFIRMED", quantity=1000),
             _make_order(status="RESERVED", quantity=10),
         ]
-        order_repo.find_all.return_value = orders
+        order_ctrl.get_all_orders.return_value = orders
+        order_ctrl.count_by_status.return_value = {}
 
-        run_monitoring(sample_ctrl, order_repo, monitoring_view)
+        run_monitoring(sample_ctrl, order_ctrl, monitoring_view)
 
         stock_status = monitoring_view.show_monitoring.call_args[0][1]
         self.assertEqual(stock_status[0]["label"], "여유")  # 10 < 50
@@ -131,7 +133,7 @@ class TestRunMonitoring(unittest.TestCase):
         from main import run_monitoring
         from models.order import Order
         sample_ctrl = MagicMock()
-        order_repo = MagicMock()
+        order_ctrl = MagicMock()
         monitoring_view = MagicMock()
 
         sample = _make_sample(stock=50)
@@ -142,9 +144,10 @@ class TestRunMonitoring(unittest.TestCase):
             _make_order(status="REJECTED", quantity=1000),
             _make_order(status="RESERVED", quantity=10),
         ]
-        order_repo.find_all.return_value = orders
+        order_ctrl.get_all_orders.return_value = orders
+        order_ctrl.count_by_status.return_value = {}
 
-        run_monitoring(sample_ctrl, order_repo, monitoring_view)
+        run_monitoring(sample_ctrl, order_ctrl, monitoring_view)
 
         stock_status = monitoring_view.show_monitoring.call_args[0][1]
         self.assertEqual(stock_status[0]["label"], "여유")
@@ -152,18 +155,17 @@ class TestRunMonitoring(unittest.TestCase):
     def test_run_monitoring_passes_correct_order_counts(self):
         from main import run_monitoring
         sample_ctrl = MagicMock()
-        order_repo = MagicMock()
+        order_ctrl = MagicMock()
         monitoring_view = MagicMock()
 
         sample_ctrl.get_all_samples.return_value = []
-        orders = [
-            _make_order(status="RESERVED"),
-            _make_order(status="RESERVED"),
-            _make_order(status="CONFIRMED"),
-        ]
-        order_repo.find_all.return_value = orders
+        order_ctrl.get_all_orders.return_value = []
+        order_ctrl.count_by_status.return_value = {
+            "RESERVED": 2, "CONFIRMED": 1, "PRODUCING": 0,
+            "RELEASED": 0, "REJECTED": 0,
+        }
 
-        run_monitoring(sample_ctrl, order_repo, monitoring_view)
+        run_monitoring(sample_ctrl, order_ctrl, monitoring_view)
 
         order_counts = monitoring_view.show_monitoring.call_args[0][0]
         self.assertEqual(order_counts["RESERVED"], 2)

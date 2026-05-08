@@ -80,6 +80,18 @@ class TestSampleController(unittest.TestCase):
         result = self.ctrl.search_samples("없는시료")
         self.assertEqual(result, [])
 
+    def test_total_stock_sums_all_stocks(self):
+        self.sample_repo.find_all.return_value = [
+            Sample("S-001", "웨이퍼A", 0.5, 0.9, 100),
+            Sample("S-002", "웨이퍼B", 0.5, 0.9, 250),
+            Sample("S-003", "웨이퍼C", 0.5, 0.9, 50),
+        ]
+        self.assertEqual(self.ctrl.total_stock(), 400)
+
+    def test_total_stock_empty_returns_zero(self):
+        self.sample_repo.find_all.return_value = []
+        self.assertEqual(self.ctrl.total_stock(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

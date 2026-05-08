@@ -2,6 +2,7 @@ import math
 from datetime import datetime
 from models.order import Order, OrderStatus
 from models.production_job import ProductionJob, ProductionJobStatus
+from models.sample import Sample
 from repositories.order_repository import OrderRepository
 from repositories.sample_repository import SampleRepository
 from repositories.production_repository import ProductionRepository
@@ -47,8 +48,18 @@ class OrderController:
         self._order_repo.save(order)
         return order
 
+    def get_all_orders(self) -> list[Order]:
+        return self._order_repo.find_all()
+
     def get_reserved_orders(self) -> list[Order]:
         return self._order_repo.find_by_status(OrderStatus.RESERVED.value)
+
+    def count_by_status(self) -> dict[str, int]:
+        counts = {status.value: 0 for status in OrderStatus}
+        for o in self._order_repo.find_all():
+            if o.status in counts:
+                counts[o.status] += 1
+        return counts
 
     def approve_order(self, order_id: str) -> dict:
         order = self._order_repo.find_by_id(order_id)
@@ -58,16 +69,22 @@ class OrderController:
             raise ValueError(f"RESERVED 상태인 주문만 승인할 수 있습니다. 현재 상태: {order.status}")
 
         sample = self._sample_repo.find_by_id(order.sample_id)
-        now = now_str()
 
         if sample.stock >= order.quantity:
-            sample.stock -= order.quantity
-            order.status = OrderStatus.CONFIRMED.value
-            order.updated_at = now
-            self._sample_repo.save(sample)
-            self._order_repo.save(order)
-            return {"result": "CONFIRMED", "order": order, "sample": sample}
+            return self._approve_with_stock(order, sample)
+        return self._approve_with_production(order, sample)
 
+    def _approve_with_stock(self, order: Order, sample: Sample) -> dict:
+        now = now_str()
+        sample.stock -= order.quantity
+        order.status = OrderStatus.CONFIRMED.value
+        order.updated_at = now
+        self._sample_repo.save(sample)
+        self._order_repo.save(order)
+        return {"result": "CONFIRMED", "order": order, "sample": sample}
+
+    def _approve_with_production(self, order: Order, sample: Sample) -> dict:
+        now = now_str()
         shortage = order.quantity - sample.stock
         actual_qty = math.ceil(shortage / (sample.yield_rate * PRODUCTION_EFFICIENCY_FACTOR))
         total_time = sample.avg_production_time * actual_qty
@@ -82,7 +99,7 @@ class OrderController:
 
         job = ProductionJob(
             queue_id=queue_id,
-            order_id=order_id,
+            order_id=order.order_id,
             sample_id=order.sample_id,
             shortage=shortage,
             actual_production_qty=actual_qty,

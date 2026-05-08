@@ -37,6 +37,9 @@ class SampleController:
     def get_all_samples(self) -> list[Sample]:
         return self._repo.find_all()
 
+    def total_stock(self) -> int:
+        return sum(s.stock for s in self._repo.find_all())
+
     def get_sample_by_id(self, sample_id: str) -> Sample | None:
         return self._repo.find_by_id(sample_id)
 

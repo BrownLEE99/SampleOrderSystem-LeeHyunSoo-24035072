@@ -188,6 +188,32 @@ class TestOrderController(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.ctrl.reject_order(order.order_id)
 
+    def test_count_by_status_returns_correct_counts(self):
+        now = datetime.now().isoformat(timespec="seconds")
+        self.order_repo.find_all.return_value = [
+            _make_order(status="RESERVED"),
+            _make_order(status="RESERVED"),
+            _make_order(status="PRODUCING"),
+            _make_order(status="CONFIRMED"),
+        ]
+        counts = self.ctrl.count_by_status()
+        self.assertEqual(counts["RESERVED"], 2)
+        self.assertEqual(counts["PRODUCING"], 1)
+        self.assertEqual(counts["CONFIRMED"], 1)
+        self.assertEqual(counts["RELEASED"], 0)
+        self.assertEqual(counts["REJECTED"], 0)
+
+    def test_count_by_status_empty_orders_returns_zeros(self):
+        self.order_repo.find_all.return_value = []
+        counts = self.ctrl.count_by_status()
+        self.assertTrue(all(v == 0 for v in counts.values()))
+
+    def test_get_all_orders_delegates_to_repo(self):
+        orders = [_make_order(), _make_order()]
+        self.order_repo.find_all.return_value = orders
+        result = self.ctrl.get_all_orders()
+        self.assertEqual(result, orders)
+
 
 if __name__ == "__main__":
     unittest.main()
